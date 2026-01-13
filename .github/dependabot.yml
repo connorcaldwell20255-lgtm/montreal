@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cyber Threat Map</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Courier New', Courier, monospace; }
+        
+        /* The UI Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00ff41; /* Hacker Green */
+            pointer-events: none;
+            z-index: 10;
+        }
+        h1 { text-transform: uppercase; margin: 0; text-shadow: 0 0 10px #00ff41; }
+        .stats { margin-top: 10px; font-size: 14px; }
+        
+        /* Legend */
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 1px solid #333;
+        }
+    </style>
+    <script src="//unpkg.com/globe.gl"></script>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <h1>Global Threat Monitor</h1>
+        <div class="stats">
+            LIVE ATTACKS: <span id="counter">0</span><br>
+            SYSTEM STATUS: ONLINE
+        </div>
+    </div>
+
+    <div class="legend">
+        <span style="color: #ff4444">●</span> DDoS Attack<br>
+        <span style="color: #ffff00">●</span> Malware<br>
+        <span style="color: #00ccff">●</span> Phishing
+    </div>
+
+    <div id="globeViz"></div>
+
+    <script>
+        // 1. GENERATE FAKE DATA
+        // In a real app, you would fetch this from an API
+        const N_ARCS = 20;
+        const arcsData = [...Array(N_ARCS).keys()].map(() => ({
+            startLat: (Math.random() - 0.5) * 180,
+            startLng: (Math.random() - 0.5) * 360,
+            endLat: (Math.random() - 0.5) * 180,
+            endLng: (Math.random() - 0.5) * 360,
+            color: [['red', 'white', 'blue', 'green'][Math.round(Math.random() * 3)], 'red']
+        }));
+
+        // 2. INITIALIZE THE GLOBE
+        const world = Globe()
+            (document.getElementById('globeViz'))
+            .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+            .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
+            .arcsData(arcsData)
+            .arcColor('color')
+            .arcDashLength(() => Math.random())
+            .arcDashGap(() => Math.random())
+            .arcDashAnimateTime(() => Math.random() * 4000 + 500)
+            .arcStroke(0.5)
+            .labelsData(arcsData)
+            .labelLat(d => d.endLat)
+            .labelLng(d => d.endLng)
+            .labelText(() => "ATTACK DETECTED")
+            .labelSize(0.5)
+            .labelDotRadius(0.5)
+            .labelColor(() => 'rgba(255, 165, 0, 0.75)')
+            .labelResolution(2);
+
+        // 3. AUTO-ROTATE
+        world.controls().autoRotate = true;
+        world.controls().autoRotateSpeed = 0.6;
+
+        // 4. UPDATE COUNTER SIMULATION
+        let count = 0;
+        setInterval(() => {
+            count += Math.floor(Math.random() * 10);
+            document.getElementById('counter').innerText = count.toLocaleString();
+        }, 1000);
+
+        // 5. RESPONSIVE RESIZE
+        window.addEventListener('resize', () => {
+            world.width(window.innerWidth);
+            world.height(window.innerHeight);
+        });
+    </script>
+</body>
+</html>
